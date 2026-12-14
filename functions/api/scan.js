@@ -235,8 +235,9 @@ export function analyze(p, x) {
   const noAlt = imgs.filter((t) => !/\balt\s*=/i.test(t)).length;
 
   // google
-  const title = ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim();
-  const desc = meta("description");
+  const ent = (v) => v.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const title = ent(((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim());
+  const desc = ent(meta("description"));
   const h1s = (html.match(/<h1\b/gi) || []).length;
   const schema = LOCAL_TYPES.test(ldjson) || /itemtype=["'][^"']*schema\.org\/(LocalBusiness|HomeAndConstructionBusiness|GeneralContractor|RoofingContractor|HVACBusiness|Plumber|Electrician)/i.test(html);
   const og = meta("og:title") && meta("og:image");
