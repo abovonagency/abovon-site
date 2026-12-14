@@ -41,7 +41,14 @@ export async function onRequestGet({ request, env }) {
   const finalUrl = res.url || url.toString();
   if (isPrivateHost(new URL(finalUrl).hostname)) return json({ error: "That address can't be scanned." }, 400);
 
+  // Never grade an error or bot-block page as if it were the real site.
+  if (res.status >= 400) {
+    return json({ error: res.status === 403 || res.status === 429 || res.status >= 520 ? "That site blocks automatic scanners, so it can't be graded here." : `That site returned an error (${res.status}).` }, 502);
+  }
   const page = parse(full, finalUrl);
+  if (page.text.split(" ").length < 25 && /<script\b[^>]*\bsrc\s*=/i.test(page.html)) {
+    return json({ error: "That site builds its page with JavaScript, so the scanner can't read it." }, 502);
+  }
   const extra = await probe(page, finalUrl);
   const checks = analyze(page, { finalUrl, bytes: full.length, status: res.status, ...extra });
 
