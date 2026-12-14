@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abovon Agency website</title>
-<meta name="claude:search" content="A one-page website for a one-person web design studio that builds call-focused websites for local trade and property service businesses. Visitors see a recent client project, where local sites lose calls, how a project runs, build pricing and three monthly plans, then call or send a short form. Dark, minimal studio layout with large type, thin dividers and an orange sunrise glow along a horizon line.">
+<title>Abovon Agency | Contractor Websites in Dallas-Fort Worth</title>
 <meta name="description" content="Abovon Agency builds websites for Wylie and Dallas-area contractors that get more calls. A full preview of your new site in 5 business days.">
 <meta name="theme-color" content="#0e1116">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1116'/%3E%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%23f5f2ec' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M9 26h14' stroke='%23ff6a1a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Abovon Agency | Websites that make your phone ring">
+<meta property="og:description" content="Call-focused websites for contractors across Dallas-Fort Worth. See a full preview of your new site before you put any money down.">
+<meta property="og:url" content="https://abovon-site.pages.dev/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Abovon Agency","description":"Websites for contractors across Dallas-Fort Worth.","telephone":"+1-682-241-6360","email":"abovonagency@gmail.com","url":"https://abovon-site.pages.dev/","founder":{"@type":"Person","name":"Tuan Nguyen"},"areaServed":"Dallas-Fort Worth, TX"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -218,6 +223,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 .rcta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:22px}
 .rcta p{margin:0;color:#c6ccd4;max-width:52ch}
 .summary{grid-column:1/-1;margin:0;color:#d9dde3}
+.score{background:conic-gradient(var(--c) calc(var(--p)*1%),#2b333d 0 70%,rgba(255,179,107,.22) 0)}
+.score small b{display:block;font:inherit;color:var(--org2)}
+.checks li.q i{background:rgba(255,179,107,.14);color:var(--org2);border:1px dashed rgba(255,179,107,.5)}
+.rhead{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;align-items:baseline;border-top:1px solid var(--line);padding-top:22px}
+.rhead h3{font-size:19px}
+.rhead span{color:var(--soft);font-size:14px}
+.rgrid>.qs{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.mono{font-family:"Inter Tight",sans-serif;font-size:72px;letter-spacing:-.03em;color:var(--ink);opacity:.9}
 .scanning{display:flex;align-items:center;gap:14px;color:var(--soft)}
 .scanning::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--org);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -333,7 +346,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
       <button class="btn" type="submit" id="sbtn">Scan my site <span class="arr" aria-hidden="true">→</span></button>
     </form>
     <p class="err" id="url-e">Enter a website address, like smithheating.com.</p>
-    <div class="chips" aria-hidden="true"><span>Tap-to-call link</span><span>Phone layout</span><span>Secure https</span><span>Contact form</span><span>Load speed</span><span>Leftover template text</span><span>Search title</span></div>
+    <div class="chips" aria-hidden="true"><span>Tap-to-call link</span><span>Phone layout</span><span>Secure https</span><span>Contact form</span><span>Search title</span><span>Search description</span><span>Leftover template text</span><span>Image descriptions</span></div>
     <div id="res" class="res" role="status" aria-live="polite"></div>
   </div>
 </section>
@@ -402,7 +415,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 
 <section class="sec" id="about">
   <div class="wrap about">
-    <div class="portrait">Photo of Tuan</div>
+    <div class="portrait" role="img" aria-label="Tuan Nguyen, founder of Abovon Agency"><span class="mono" aria-hidden="true">TN</span></div>
     <div class="txt">
       <p class="label">About</p>
       <h2 style="margin-bottom:28px">One person. <span>Every detail.</span></h2>
@@ -510,16 +523,22 @@ sf.addEventListener('submit',async e=>{
   try{
     const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),25000);
     const r=await fetch('/api/scan?url='+encodeURIComponent(u),{signal:ctl.signal});clearTimeout(t);
-    if(!r.ok)throw new Error('bad');
-    const d=await r.json();
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.checks){const er=new Error('bad');er.msg=d.error;throw er;}
+    const sp=d.scanPoints||70,rp=d.reviewPoints||30;
     const bad=d.checks.filter(c=>!c.pass).length;
-    const col=d.score>=80?'var(--blue)':d.score>=50?'var(--org2)':'var(--org)';
-    res.innerHTML=`<div class="rgrid"><div class="score" style="--p:${d.score};--c:${col}"><b>${d.score}<small>out of 100</small></b></div>
-    <ul class="checks">${d.checks.map(c=>`<li class="${c.pass?'ok':'bad'}"><i>${c.pass?'✓':'!'}</i><div>${esc(c.label)}<span>${esc(c.detail)}</span></div></li>`).join('')}</ul>
+    const col=d.score>=sp*.85?'var(--blue)':d.score>=sp*.6?'var(--org2)':'var(--org)';
+    const li=(c,cls,ic)=>`<li class="${cls}"><i aria-hidden="true">${ic}</i><div>${esc(c.label)}<span>${esc(c.detail)}</span></div></li>`;
+    res.innerHTML=`<div class="rgrid"><div class="score" style="--p:${d.score};--c:${col}" role="img" aria-label="Scored ${d.score} of ${sp} scan points. ${rp} points still need a review."><b>${d.score}<small>of 100<b>+ ? pending</b></small></b></div>
+    <div><p style="margin:0 0 16px;color:#c6ccd4">The scan can grade ${sp} of 100 points from your site's code. Your site earned <strong>${d.score} of ${sp}</strong>.</p>
+    <ul class="checks">${d.checks.map(c=>li(c,c.pass?'ok':'bad',c.pass?'✓':'!')).join('')}</ul></div>
     ${d.summary?`<p class="summary">${esc(d.summary)}</p>`:''}
-    <div class="rcta"><p>${bad?`The scan found ${bad} thing${bad>1?'s':''} worth fixing.`:'Your site passed the basics.'} It reads your site's code, so it can't judge design or how the page feels on a phone. I check those by hand on a 10-minute call.</p><a class="btn" href="#contact">Book my 10-minute call <span class="arr" aria-hidden="true">→</span></a></div></div>`;
+    <div class="rhead"><h3>Still to grade: ${rp} points</h3><span>A scan can't judge these. A person has to.</span></div>
+    <ul class="checks qs">${(d.review||[]).map(c=>li(c,'q','?')).join('')}</ul>
+    <div class="rcta"><p>${bad?`The scan found ${bad} thing${bad>1?'s':''} worth fixing, and ${rp} points are still unknown.`:`Your code basics look good, but ${rp} points are still unknown.`} Design, real phone speed, search ranking and accessibility decide whether visitors call. I'll grade the rest of your site on a 10-minute call and show you what's costing you leads.</p><a class="btn" href="#contact" id="fullgrade">Get my full grade <span class="arr" aria-hidden="true">→</span></a></div></div>`;
+    document.getElementById('fullgrade').addEventListener('click',()=>{const m=document.getElementById('msg');if(!m.value.trim())m.value=`Please grade my full site: ${d.url||u} (scan score ${d.score} of ${sp}).`;});
   }catch(err){
-    res.innerHTML=`<div class="rgrid"><div class="rcta" style="border:0;padding:0"><p>The scanner couldn't reach your site from here. Text your link to <a class="link" href="tel:+16822416360">682-241-6360</a> and I'll check it myself.</p><a class="btn" href="#contact">Send me your link <span class="arr" aria-hidden="true">→</span></a></div></div>`;
+    res.innerHTML=`<div class="rgrid"><div class="rcta" style="border:0;padding:0"><p>${err.msg?esc(err.msg)+' ':''}The scanner couldn't check that site from here. Text your link to <a class="link" href="sms:+16822416360">682-241-6360</a> and I'll check it myself.</p><a class="btn" href="#contact">Send me your link <span class="arr" aria-hidden="true">→</span></a></div></div>`;
   }finally{sb.disabled=false;}
 });
 const f=document.getElementById('f'),out=document.getElementById('sent');
@@ -530,7 +549,8 @@ f.addEventListener('submit',e=>{
   for(const id of ['nm','biz']){const bad=!v(id);document.getElementById(id+'-e').style.display=bad?'block':'none';document.getElementById(id).setAttribute('aria-invalid',bad);if(bad&&!first)first=id;}
   if(first){document.getElementById(first).focus();return;}
   const body=`Name: ${v('nm')}\nBusiness: ${v('biz')}\nPhone: ${v('ph')}\n\n${v('msg')}`;
-  out.textContent='Opening your email app… If nothing opens, text 682-241-6360.';
+  const sms='sms:+16822416360?&body='+encodeURIComponent(body);
+  out.innerHTML='Opening your email app… If nothing opens, <a class="link" href="'+sms+'">send it as a text instead</a>.';
   location.href='mailto:abovonagency@gmail.com?subject='+encodeURIComponent('Website preview for '+v('biz'))+'&body='+encodeURIComponent(body);
 });
 }
