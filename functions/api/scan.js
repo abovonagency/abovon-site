@@ -3,7 +3,6 @@
 // Optional: set an ANTHROPIC_API_KEY secret in Cloudflare to add a short AI-written summary.
 
 const MAX_BYTES = 2_000_000;
-const MAX_ANALYZE = 800_000; // keeps the scan inside the free plan's CPU limit on huge pages
 const SCAN_POINTS = 70;
 const UA = "AbovonSiteCheck/1.1 (+https://abovon-site.pages.dev)";
 
@@ -42,8 +41,7 @@ export async function onRequestGet({ request, env }) {
   const finalUrl = res.url || url.toString();
   if (isPrivateHost(new URL(finalUrl).hostname)) return json({ error: "That address can't be scanned." }, 400);
 
-  const html = full.slice(0, MAX_ANALYZE);
-  const page = parse(html, finalUrl);
+  const page = parse(full, finalUrl);
   const extra = await probe(page, finalUrl);
   const checks = analyze(page, { finalUrl, bytes: full.length, status: res.status, ...extra });
 
@@ -61,7 +59,14 @@ export async function onRequestGet({ request, env }) {
 
 // ---------- parsing (one pass over the page) ----------
 
-export function parse(html, finalUrl) {
+export function parse(raw, finalUrl) {
+  // Read tracking code and business data first, then empty out big inline styles and
+  // scripts so the remaining checks run fast on heavy pages (free plan CPU limit).
+  const analyticsRaw = /googletagmanager\.com|google-analytics\.com|gtag\(|fbq\(|clarity\.ms|plausible\.io|hotjar|callrail|ga\.js|analytics\.js/i.test(raw);
+  const ldjson = [...raw.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join(" ").slice(0, 200000);
+  const html = raw
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "<style></style>")
+    .replace(/<script\b(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script>/gi, "<script></script>");
   const head = (html.match(/<head[\s\S]*?<\/head>/i) || [""])[0];
   const body = html.slice(head.length ? html.indexOf(head) + head.length : 0);
   const text = body
@@ -76,8 +81,7 @@ export function parse(html, finalUrl) {
   const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]);
   const meta = (key) => { const t = metas.find((m) => new RegExp(`(?:name|property)\\s*=\\s*["']${key}["']`, "i").test(m)); return t ? (attr(t, "content") || "").trim() : ""; };
   const links = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => ({ tag: m[1], inner: m[2], href: attr("<a " + m[1], "href") || "" }));
-  const ldjson = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join(" ");
-  return { html, head, text, lower: text.toLowerCase(), attr, imgs, meta, links, ldjson, finalUrl };
+  return { html, head, text, lower: text.toLowerCase(), attr, imgs, meta, links, ldjson, analyticsRaw, finalUrl };
 }
 
 // ---------- network checks (run in parallel, each with a short timeout) ----------
@@ -194,7 +198,7 @@ async function hasSitemap(base) {
 const LOCAL_TYPES = /"@type"\s*:\s*\[?[^\]]*"(LocalBusiness|HomeAndConstructionBusiness|GeneralContractor|RoofingContractor|HVACBusiness|Plumber|Electrician|HousePainter|Locksmith|MovingCompany|ProfessionalService|AutoRepair|LegalService|Dentist|Restaurant|Store|MedicalBusiness|Organization)"/i;
 
 export function analyze(p, x) {
-  const { html, head, text, lower, attr, imgs, meta, links, ldjson } = p;
+  const { html, head, text, lower, attr, imgs, meta, links, ldjson, analyticsRaw } = p;
   const { finalUrl, bytes, status } = x;
   const https = finalUrl.startsWith("https://");
   const words = text ? text.split(" ").length : 0;
@@ -253,7 +257,7 @@ export function analyze(p, x) {
   // security and basics
   const insecure = https && (/\b(src|srcset)\s*=\s*["']http:\/\//i.test(html) || /<link[^>]+stylesheet[^>]+href=["']http:\/\//i.test(html));
   const scripts = (html.match(/<script\b[^>]*\bsrc\s*=/gi) || []).length;
-  const analytics = /googletagmanager\.com|google-analytics\.com|gtag\(|fbq\(|clarity\.ms|plausible\.io|hotjar|callrail|ga\.js|analytics\.js/i.test(html);
+  const analytics = analyticsRaw || /googletagmanager\.com|google-analytics\.com|clarity\.ms|plausible\.io|hotjar|callrail/i.test(html);
   const years = [...lower.matchAll(/(?:©|copyright)\s*(?:\d{4}\s*[-–]\s*)?(\d{4})/g)].map((m) => +m[1]);
   const thisYear = new Date().getFullYear();
   const placeholder = /(lorem ipsum|slide title|write your caption|your text here|sample page|hello world!|just another wordpress site|coming soon|add your text|click to edit|insert text here)/.exec(lower);
