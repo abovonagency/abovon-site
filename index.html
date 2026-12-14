@@ -155,6 +155,11 @@ nav .links+.navtel{margin-left:0}
 .portrait{aspect-ratio:4/5;border-radius:22px;background:radial-gradient(70% 60% at 50% 110%,rgba(255,106,26,.35),transparent 70%),#151b23;border:1px solid var(--line);display:grid;place-items:center;color:var(--soft);font-size:14px;text-align:center;padding:20px;max-width:420px}
 .about .txt p{font-size:clamp(18px,1.6vw,21px);color:#d9d5cf;max-width:52ch}
 .fit{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.creds{list-style:none;padding:0;margin:30px 0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:640px){.creds{grid-template-columns:minmax(0,1fr)}}
+.creds li{border-top:1px solid var(--line);padding-top:14px}
+.creds b{display:block;font:500 20px "Inter Tight",Inter,sans-serif;color:var(--ink);margin-bottom:4px}
+.creds span{color:var(--soft);font-size:15px;line-height:1.5;display:block}
 .fit h3{font-size:16px;color:var(--soft);font-family:Inter,sans-serif;margin-bottom:12px}
 .fit ul{margin:0;padding-left:18px;color:#c9c5bf;display:grid;gap:6px}
 
@@ -435,6 +440,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
       <h2 style="margin-bottom:28px">One person. <span>Every detail.</span></h2>
       <p>I'm Tuan Nguyen. I grew up in Wylie, and I run Abovon Agency on my own for contractors across Dallas-Fort Worth.</p>
       <p>I also shoot photo and video, so your site can use real pictures of your crew and your work instead of stock images. You text me directly, and I keep my client list small so every site gets my full attention.</p>
+      <ul class="creds">
+        <li><b class="num">4+ years</b><span>of photo, video and advertising work</span></li>
+        <li><b>Local work</b><span>Photo and video for Wylie Fire Department and Wylie Athletics</span></li>
+        <li><b>In the news</b><span>My work has run in The Wylie News and Wylie ISD News</span></li>
+      </ul>
+      <a class="link" href="https://atuanvision.netlify.app">See my photo and video portfolio →</a>
       <div class="fit">
         <h3>Probably not the right fit if</h3>
         <ul>
