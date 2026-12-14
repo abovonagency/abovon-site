@@ -54,7 +54,15 @@ nav{display:flex;align-items:center;gap:28px;min-height:68px}
 nav .links{display:flex;gap:28px;margin:0 auto;font-size:14.5px;color:var(--soft)}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 18px;font-size:14.5px}
+.navtel{font-size:14.5px;color:var(--ink);white-space:nowrap;margin-left:auto}
+nav .links+.navtel{margin-left:0}
+.navtel:hover{color:var(--org2)}
+
 @media(max-width:860px){nav .links{display:none}nav .btn{margin-left:auto}}
+@media(max-width:1280px){nav{gap:20px}nav .links{gap:18px}}
+@media(max-width:1120px) and (min-width:861px){.navtel{display:none}}
+@media(max-width:860px){nav .links+.navtel{margin-left:auto}nav .navtel+.btn{margin-left:0}}
+@media(max-width:520px){.navtel{display:none}nav .btn{margin-left:auto}}
 
 .hero{position:relative;padding-block:clamp(80px,12vw,170px) clamp(120px,14vw,200px);overflow:hidden}
 .hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-38%;height:80%;background:radial-gradient(50% 55% at 50% 100%,rgba(255,106,26,.55),rgba(255,106,26,.16) 45%,transparent 75%);pointer-events:none}
@@ -230,6 +238,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 .rhead h3{font-size:19px}
 .rhead span{color:var(--soft);font-size:14px}
 .rgrid>.qs{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.groups{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px 40px;border-top:1px solid var(--line);padding-top:24px}
+.groups h4{margin:0 0 12px;font:500 15px "Inter Tight",Inter,sans-serif;color:var(--ink);display:flex;justify-content:space-between;gap:10px}
+.groups h4 small{color:var(--soft);font:400 13.5px Inter,sans-serif}
+.rintro{margin:0;color:#c6ccd4;align-self:center}
+.rintro strong{color:var(--ink);font-weight:500}
 .mono{font-family:"Inter Tight",sans-serif;font-size:72px;letter-spacing:-.03em;color:var(--ink);opacity:.9}
 .scanning{display:flex;align-items:center;gap:14px;color:var(--soft)}
 .scanning::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--org);animation:spin .8s linear infinite}
@@ -281,6 +294,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
     <span class="lk"><span translate="no">ABOVON</span><small>Above and beyond</small></span>
   </a>
   <div class="links"><a href="#work">Work</a><a href="#scan">Site check</a><a href="#services">Services</a><a href="#process">Process</a><a href="#pricing">Pricing</a><a href="#about">About</a></div>
+  <a class="navtel num" href="tel:+16822416360">682-241-6360</a>
   <a class="btn ghost" href="#contact">Start a project</a>
 </nav>
 </header>
@@ -346,7 +360,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
       <button class="btn" type="submit" id="sbtn">Scan my site <span class="arr" aria-hidden="true">→</span></button>
     </form>
     <p class="err" id="url-e">Enter a website address, like smithheating.com.</p>
-    <div class="chips" aria-hidden="true"><span>Tap-to-call link</span><span>Phone layout</span><span>Secure https</span><span>Contact form</span><span>Search title</span><span>Search description</span><span>Leftover template text</span><span>Image descriptions</span></div>
+    <div class="chips" aria-hidden="true"><span>Calls and leads</span><span>Trust</span><span>Blurry photos</span><span>Speed</span><span>Google search</span><span>Accessibility</span><span>Broken links</span><span>Security</span></div>
     <div id="res" class="res" role="status" aria-live="polite"></div>
   </div>
 </section>
@@ -519,19 +533,23 @@ sf.addEventListener('submit',async e=>{
   ue.style.display='none';
   if(!/^https?:\/\//i.test(u))u='https://'+u;
   sb.disabled=true;
-  res.innerHTML='<p class="scanning">Scanning '+esc(u)+'…</p>';
+  res.innerHTML='<p class="scanning">Scanning '+esc(u)+'. This takes about 15 seconds…</p>';
   try{
-    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),25000);
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),35000);
     const r=await fetch('/api/scan?url='+encodeURIComponent(u),{signal:ctl.signal});clearTimeout(t);
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.checks){const er=new Error('bad');er.msg=d.error;throw er;}
     const sp=d.scanPoints||70,rp=d.reviewPoints||30;
-    const bad=d.checks.filter(c=>!c.pass).length;
+    const bad=d.checks.filter(c=>c.pass===false).length;
     const col=d.score>=sp*.85?'var(--blue)':d.score>=sp*.6?'var(--org2)':'var(--org)';
     const li=(c,cls,ic)=>`<li class="${cls}"><i aria-hidden="true">${ic}</i><div>${esc(c.label)}<span>${esc(c.detail)}</span></div></li>`;
+    const groups=[...new Set(d.checks.map(c=>c.group||'Checks'))];
+    const grp=g=>{const cs=d.checks.filter(c=>(c.group||'Checks')===g),ok=cs.filter(c=>c.pass===true).length,kn=cs.filter(c=>c.pass!==null).length;
+      const sorted=[...cs.filter(c=>c.pass===false),...cs.filter(c=>c.pass===null),...cs.filter(c=>c.pass===true)];
+      return `<div><h4>${esc(g)}<small>${ok} of ${kn} passed</small></h4><ul class="checks">${sorted.map(c=>li(c,c.pass===true?'ok':c.pass===false?'bad':'q',c.pass===true?'✓':c.pass===false?'!':'?')).join('')}</ul></div>`;};
     res.innerHTML=`<div class="rgrid"><div class="score" style="--p:${d.score};--c:${col}" role="img" aria-label="Scored ${d.score} of ${sp} scan points. ${rp} points still need a review."><b>${d.score}<small>of 100<b>+ ? pending</b></small></b></div>
-    <div><p style="margin:0 0 16px;color:#c6ccd4">The scan can grade ${sp} of 100 points from your site's code. Your site earned <strong>${d.score} of ${sp}</strong>.</p>
-    <ul class="checks">${d.checks.map(c=>li(c,c.pass?'ok':'bad',c.pass?'✓':'!')).join('')}</ul></div>
+    <p class="rintro">The scan ran ${d.total||d.checks.length} checks and can grade ${sp} of 100 points from your site's code. Your site passed <strong>${d.passed??''} of ${d.total||d.checks.length}</strong> checks and earned <strong>${d.score} of ${sp}</strong> points.${bad?` It found <strong>${bad} problem${bad>1?'s':''}</strong> that can cost you calls.`:''}</p>
+    <div class="groups">${groups.map(grp).join('')}</div>
     ${d.summary?`<p class="summary">${esc(d.summary)}</p>`:''}
     <div class="rhead"><h3>Still to grade: ${rp} points</h3><span>A scan can't judge these. A person has to.</span></div>
     <ul class="checks qs">${(d.review||[]).map(c=>li(c,'q','?')).join('')}</ul>
