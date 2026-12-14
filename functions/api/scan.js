@@ -221,7 +221,8 @@ export function analyze(p, x) {
   // photos
   const photoCount = imgs.filter((t) => !/logo|icon|badge|sprite|\.svg|data:image/i.test(t)).length;
   const sized = (x.imgDims || []).filter((d) => d.w);
-  const low = sized.filter((d) => d.w < 800);
+  const low = sized.filter((d) => d.w < 400);
+  const heroLow = sized.length && sized[0] === (x.imgDims || []).find((d) => d.w) && sized[0].w < 1000 ? sized[0] : null;
   const raster = (html.match(/\.(jpe?g|png)(\?|["'\s])/gi) || []).length;
   const modern = (html.match(/\.(webp|avif)(\?|["'\s])/gi) || []).length;
   const noAlt = imgs.filter((t) => !/\balt\s*=/i.test(t)).length;
@@ -277,7 +278,7 @@ export function analyze(p, x) {
     C("Trust", "fresh", "Looks up to date", !years.length || Math.max(...years) >= thisYear - 1, years.length && Math.max(...years) < thisYear - 1 ? `The footer still says ${Math.max(...years)}, so the site looks abandoned.` : "No outdated copyright year found."),
     C("Trust", "placeholder", "No leftover template text", !placeholder, placeholder ? `Found "${placeholder[1]}" on the page.` : "No placeholder text found."),
     // Photos and speed
-    C("Photos and speed", "sharp", "Sharp main photos", sized.length ? low.length === 0 : null, !sized.length ? "Couldn't read your main photos. Checked by hand on the call." : low.length ? `${low.length} of ${sized.length} main photos are under 800 pixels wide (smallest is ${Math.min(...low.map((d) => d.w))}px), so they look blurry on most screens.` : `Your main photos are ${Math.min(...sized.map((d) => d.w))} pixels wide or more, big enough to look sharp.`),
+    C("Photos and speed", "sharp", "Sharp main photos", sized.length ? !heroLow && low.length === 0 : null, !sized.length ? "Couldn't read your main photos. Checked by hand on the call." : heroLow ? `Your top photo is only ${heroLow.w} pixels wide, so it looks soft or blurry on laptops and big phones.` : low.length ? `${low.length} of ${sized.length} photos are under 400 pixels wide (smallest is ${Math.min(...low.map((d) => d.w))}px), so they look blurry if shown bigger than a thumbnail.` : `Checked ${sized.length} photos. They're big enough to look sharp.`),
     C("Photos and speed", "modern", "Modern image formats", raster <= 3 || modern > 0, raster <= 3 || modern > 0 ? "Images use light formats or there are few of them." : `${raster} images use older JPG or PNG files that load slower than WebP.`),
     C("Photos and speed", "weight", "Light page code", kb <= 500, kb <= 500 ? `The page code is about ${kb} KB, which is reasonable.` : `The page code is about ${kb} KB before images, which can make phones wait.`),
     C("Photos and speed", "scripts", "Not overloaded with scripts", scripts <= 25, scripts <= 25 ? `${scripts} script files load with the page.` : `${scripts} script files load with the page, which slows it down on phones.`),
