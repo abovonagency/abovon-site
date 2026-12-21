@@ -403,3 +403,5 @@ legend{font-size:14px;color:var(--soft);margin-bottom:8px;padding:0}
 .side-card figcaption{display:grid;gap:2px;font-size:14.5px;color:var(--soft)}
 .side-card figcaption b{color:var(--ink);font:500 18px "Inter Tight",Inter,sans-serif}
 .side-card .cta{margin-top:6px}
+/* Recommended badge sits on the card's top edge so all plan prices line up */
+.plan .chip{position:absolute;top:0;left:30px;transform:translateY(-50%);margin:0}
