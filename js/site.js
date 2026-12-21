@@ -31,7 +31,7 @@ if($('steps'))$('steps').innerHTML=steps.map(s=>`<div class="step"><small>${s[0]
 const plans=[
  ["Basic","$69","Keeps your site running.",["Hosting, security and backups","Software updates","Up to 30 minutes of edits a month"],0],
  ["Growth","$299","Built to bring in more leads.",["Everything in Basic","Google Business Profile management, with weekly posts and photos","Review request link to text customers after each job","A new service or city page every month","Call and form tracking with a monthly lead report"],1],
- ["Beyond","$899","Leads, social media and fresh content.",["Everything in Growth","Social media management on 2 platforms, 8 posts a month","A 1-hour photo and video shoot every 3 months: up to 20 edited photos and 4 short videos","Same-business-day replies"],0]
+ ["Beyond","$799","Leads plus social media.",["Everything in Growth","Social media management on 2 platforms, 8 posts a month","Content comes from your team's photos and clips, plus any shoots you book","Same-business-day replies"],0]
 ];
 if($('plans'))$('plans').innerHTML=plans.map(p=>`<div class="plan${p[4]?' rec':''}">${p[4]?'<span class="chip">Recommended</span>':''}<h3>${p[0]}</h3><div class="price num"><span class="odo" data-v="${p[1]}">${p[1]}</span><small>/month</small></div><p class="what">${p[2]}</p><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
